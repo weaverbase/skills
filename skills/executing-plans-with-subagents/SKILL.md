@@ -36,18 +36,18 @@ Never overwrite or revert unrelated user changes. Committing is outside this ski
 
 ## Review budget
 
-Per task: **one initial read-only review, up to three fix waves by default, and one independent targeted re-review per wave.** Use wave 2 or 3 only for confirmed in-scope blockers that remain or directly related blocking regressions from a fix. Use `escalation-fixer` on wave 3 when available and eligible; otherwise use the normal fixer. Blockers that cannot be resolved within the approved scope and saved budget → `BLOCKED`, **never accept**. Only the user can extend the saved limit. Details and templates: [references/triage-and-fix.md](references/triage-and-fix.md).
+Per task: **one initial read-only review, up to three fix waves by default, and one independent targeted re-review per wave.** Use wave 2 or 3 only for confirmed in-scope blockers that remain or directly related blocking regressions from a fix. Use `escalation-fixer` on wave 3 when available and eligible; otherwise use the normal fixer. Blockers that cannot be resolved within the approved scope and saved budget → `BLOCKED`, **never accept**. Details and templates: [references/triage-and-fix.md](references/triage-and-fix.md).
 
 ## Execution procedure
 
-Before dispatching implementation or any review (including targeted re-review), triaging findings, authorizing or dispatching fixes, or deciding or reporting feature status, reread the relevant approved scope and acceptance criteria and the corresponding ledger record. Compare the current plan revision with the accepted `Plan Revision`; [reconcile plan or evidence changes](references/progress-ledger.md#resume-and-plan-revisions) before proceeding.
+Before any dispatch, triage decision, or status report, reread the relevant approved scope, acceptance criteria, and ledger record, and [reconcile plan or evidence changes](references/progress-ledger.md#resume-and-plan-revisions).
 
-Follow the ledger's [checkpoint protocol](references/progress-ledger.md#checkpoint-protocol): save material discoveries, results, and failed attempts as they are established, before relying on them in a decision or dispatch. Flush unsaved material changes before a deliberate pause or handoff when possible, and carry forward the bound worktree and plan path. Record only material evidence in the existing ledger, not a log of every tool call.
+Follow the ledger's [checkpoint protocol](references/progress-ledger.md#checkpoint-protocol): save material facts before relying on them, keep `progress.md` within its [size budget](references/progress-ledger.md#placement-size-budget-and-compaction), and move superseded detail to `journal.md`. Record only material evidence: no log of every tool call, and no dispatch prompts. Carry the bound worktree and plan path through any handoff.
 
 ### 0. Preflight
 
-1. Use the [canonical ledger protocol](references/progress-ledger.md#locate-or-initialize) to resolve the exact target repository/worktree and explicitly approved repository-relative plan path, then locate the matching ledger. Initialize only for a genuinely fresh execution; stop and clarify if the binding is missing or ambiguous, the expected ledger is missing on recovery, or its identity mismatch is unexplained. On every new session and context recovery, read the plan and reconcile the ledger with scoped Git status, history, and other implementation evidence before selecting work; skip still-valid completed work.
-2. For each **new** task, snapshot and persist its original baseline before dispatch. On recovery reuse it; never capture partial implementation as a replacement baseline. Run this example from the resolved target repository root. It requires an existing `HEAD` commit (not unborn-repository support). A temporary index leaves the working tree and the user's staging untouched; both snapshots exclude the entire runtime subtree, even previously tracked files:
+1. Use the [ledger protocol](references/progress-ledger.md#locate-or-initialize) to bind the target worktree and approved plan path and locate the ledger. On every new session and context recovery, [resume](references/progress-ledger.md#resume-and-plan-revisions) before selecting work; skip still-valid completed work.
+2. For each **new** task, snapshot and persist its original baseline before dispatch; on recovery reuse it. Run this from the target repository root; it needs an existing `HEAD` commit. A temporary index leaves the working tree and the user's staging untouched, and both snapshots exclude the entire runtime subtree, even tracked files:
    ```sh
    REPO_ROOT=$(git rev-parse --show-toplevel) || exit 1
    snap() (
@@ -63,18 +63,17 @@ Follow the ledger's [checkpoint protocol](references/progress-ledger.md#checkpoi
    )
    BASE=$(snap) || exit 1       # original baseline, new task only; persist before dispatch
    ```
-3. Identify task's acceptance criteria, in-scope files, and mandatory verification.
-4. Persist task status, separate active phase, per-task evidence, review stage, next action, and durable fix budget per the ledger reference. Stop on malformed/contradictory state or failed writes. Never overwrite user work to reconcile it; missing baseline evidence may block required review.
-5. Do not undertake general refactors, test harness construction, framework migration, or unrelated failing-test repair without explicit authorization.
+3. Identify the task's acceptance criteria, in-scope files, and mandatory verification.
+4. Do not undertake general refactors, test harness construction, framework migration, or unrelated failing-test repair without explicit authorization.
 
 ### 1. Dispatch implementer
 
 Read [implementer-prompt.md](implementer-prompt.md). Supply **the exact task brief**, relevant architectural constraints, the expected result, out-of-scope constraints, and the intended verification. Keep context concise. One implementer writes at a time; avoid concurrent edits to a shared worktree.
 
-Before initial dispatch, persist original baseline, task `IN_PROGRESS`, phase `IMPLEMENTING`, and initial review/budget state. Pass the ledger/runtime subtree as out of scope; implementers report evidence, never update it. After interruption, resume only unfinished work within the saved state.
+Checkpoint before dispatch, and pass the runtime subtree as out of scope; implementers report evidence and never update the ledger.
 
 On report:
-- `DONE`: persist files, result fingerprint and verification evidence, then phase `REVIEWING` / initial before review; this is not ledger `DONE`.
+- `DONE`: checkpoint the result before review; this is not task `DONE`.
 - `NEEDS_CONTEXT`: answer essential questions before implementation resumes.
 - `BLOCKED`: identify the precise blocker; don't silently pivot into infrastructure work.
 - `DONE_WITH_CONCERNS`: triage concerns before review; do not automatically enlarge scope.
@@ -99,27 +98,27 @@ Read [task-reviewer-prompt.md](task-reviewer-prompt.md). Make it **read-only** i
 
 Reviewer may report a necessary critical issue discovered nearby, but it must show a concrete affected path or exploit/data-loss scenario. Broad architecture/performance speculation is not a blocker.
 
-Persist review completion, checked state, and initial versus targeted stage before advancing. On recovery reuse valid completed reviews; do not repeat a broad initial review after fixes.
+Checkpoint the review before advancing. Never repeat the initial review after fixes.
 
 ### 4. Coordinator triage (mandatory; never auto-fix a review list)
 
 Classify every finding as `BLOCKER`, `UNKNOWN`, or `DEFER` using [references/triage-and-fix.md](references/triage-and-fix.md). Dispatch the fixer only for approved `BLOCKER`s, with exact file/line, reproduction, expected result, and boundaries.
 
-Persist the review outcome, task-keyed decisions and deferred evidence before any fix dispatch. Map `PASS_WITH_NOTES` to ledger `PASS_WITH_DEFERRED` only after nonblocking triage; `BLOCK` is evidence, not an automatic fix list.
+Checkpoint the outcome, decisions, and deferred evidence before any fix dispatch.
 
 ### 5. Bounded fix waves → targeted re-review
 
 Use the fix-wave and re-review templates in [references/triage-and-fix.md](references/triage-and-fix.md); **do not reopen a broad quality hunt**.
 
-Before each dispatch, persist authorized blockers/scope, a separate pre-fix baseline for that wave, phase `FIXING`, and increment `Fix Waves Used` to reserve the wave. Recovery continues only unfinished actions in that same wave, never resets the budget. Persist fix results, phase `VERIFYING` and pending checks, then their results and phase `REVIEWING` / targeted before that wave's one targeted re-review.
+Reserve each wave in the ledger before dispatch and checkpoint each step after it, per the [checkpoint protocol](references/progress-ledger.md#checkpoint-protocol). Recovery never resets the budget.
 
-If completion criteria below are met, persist `DONE`. Otherwise, triage the targeted review and continue within the saved budget only for an evidence-backed correction that stays in scope. If no such correction can proceed or the budget is exhausted, persist `BLOCKED` with evidence, consumed budget, a concise obstacle and smallest sensible next step. Only explicit user authorization can extend the limit by a finite amount. Do not silently proceed past a blocking dependency; independent unaffected tasks may continue if safe.
+If the completion criteria below are met, persist `DONE` and compact the record. Otherwise triage the targeted review, then continue or block under the fix policy. Never silently pass a blocking dependency; unaffected tasks may continue if safe.
 
 ### 6. Final feature verification and delivery
 
 Read [references/final-verification.md](references/final-verification.md). Verify behavior across tasks once, using existing tools/tests. If a broader test suite fails, classify the failure by evidence rather than rewriting the test framework. Do not declare full success with unresolved required checks.
 
-Reconcile required tasks and saved feature-verification evidence first; resume outstanding checks, not still-valid completed ones. Persist feature checked state, commands/results, pending actions, applicable budget and overall status before delivery. This checkpoint adds no fresh fix allowance or mandatory final reviewer.
+Resume outstanding feature checks instead of repeating valid ones, and checkpoint the results before delivery. Final verification adds no fix waves and no mandatory final reviewer.
 
 Report: implemented scope; acceptance criteria; tests passed/failed/not run; remaining blockers; deferred observations (limited to actionable items). Never claim tests passed without results.
 
@@ -139,7 +138,7 @@ Feature `DONE` additionally requires integration of tasks and required feature-l
 - Reviewer creates a new requirement or recommends a framework migration → defer and return to approved scope.
 - New failure appears → first classify *introduced / pre-existing / environment / unknown* with minimal diagnosis.
 - Reviewer demands more edge-case tests without a concrete failure mode material to the task → defer.
-- A required criterion cannot be verified with existing tests/tools or a justified acceptance-establishing alternative → mark `BLOCKED` and ask the user to accept it unverified or authorize the tooling. Until explicitly changed, unverified required acceptance still blocks review/completion. Never build a harness on your own judgment.
+- A required criterion cannot be verified with existing tests/tools or a justified acceptance-establishing alternative → mark `BLOCKED` and ask the user to accept it unverified or authorize the tooling. Never build a harness on your own judgment.
 - Any subagent edits outside its assigned task → stop and inspect the saved-original-baseline-to-current diff as in step 2. Revert only hunks proven to be the subagent's out-of-scope edits; never revert user work. The snapshot cannot distinguish concurrent user edits, so stop for clarification if attribution is ambiguous.
 
 ## Related files

@@ -23,9 +23,9 @@ Important: A bug found outside the diff can still be critical if the feature wou
 
 Collect approved blockers into **one cohesive instruction per wave**. Within the saved limit, the coordinator may dispatch without asking the user again. Between waves, re-triage only unresolved confirmed in-scope blockers or blocking regressions directly caused by the previous corrections. Each new wave needs an evidence-backed next correction; a remaining slot is not a reason to repeat a failed approach under unchanged conditions, broaden the review, or change approved behavior. A missing verification prerequisite alone does not justify another wave.
 
-Before dispatch, the coordinator checkpoints approved blockers, exact scope, the wave's pre-fix baseline, phase `FIXING`, and the incremented `Fix Waves Used` in the [persistent ledger](progress-ledger.md). Reserve within the saved authorized limit (default three for new tasks); failed persistence stops dispatch. Pass the ledger/runtime subtree as out of scope to fixers. On recovery, inspect edits and reports and continue only unfinished corrections in the same reserved wave; do not reset the counter, repeat completed fixes, or start another wave under the same reservation. Ambiguous execution state requires clarification.
+Reserve each wave in the [ledger](progress-ledger.md#checkpoint-protocol) before dispatch, within the saved limit (default three for new tasks); if that write fails, do not dispatch. Pass the runtime subtree to fixers as out of scope.
 
-On **wave 3**, use `escalation-fixer` if available and its use criteria are met (the change has failed review more than twice: typically the initial review and two targeted re-reviews). Pass the full feedback from every review round, redacted as needed, and what each previous fix tried, along with focused check results and the exact remaining authorized blockers and scope. Earlier findings are context, not a new fix list. If the specialized fixer is unavailable or ineligible, use the normal fixer under the same constraints; do not add review rounds just to qualify. The escalation fixer does not replace independent re-review.
+On **wave 3**, use `escalation-fixer` if available and its use criteria are met (the change has failed review more than twice: typically the initial review and two targeted re-reviews). Pass the full feedback from every review round and what each previous fix tried, redacted and assembled from the task's wave lines and referenced journal entries (or saved detail in a valid older ledger), along with focused check results and the exact remaining authorized blockers and scope; treat unavailable required entries as missing evidence that blocks dispatch. Earlier findings are context, not a new fix list. If the specialized fixer is unavailable or ineligible, use the normal fixer under the same constraints; do not add review rounds just to qualify. The escalation fixer does not replace independent re-review.
 
 ```text
 Fix ONLY these coordinator-approved BLOCKERs for task {ID}:
@@ -44,7 +44,7 @@ Constraints:
 - Do not spawn subagents or request your own review.
 ```
 
-Persist fix results and phase `VERIFYING`; run outstanding focused checks and save their results, then persist phase `REVIEWING` / targeted before dispatching **one independent targeted re-review for this wave**. Save its completion before advancing. Never rerun a completed initial review on recovery.
+After the corrections, run the focused checks, then dispatch **one independent targeted re-review for this wave**, checkpointing each step. Never rerun the initial review.
 
 `FIX_DIFF` compares a saved **pre-fix** snapshot with the post-fix snapshot, not the original task baseline. Use the runtime-excluding `snap` from [preflight](../SKILL.md#0-preflight), from the resolved target repository root:
 
@@ -54,8 +54,6 @@ PRE_FIX=$(snap) || exit 1      # persist before reserving/dispatching this wave
 POST_FIX=$(snap) || exit 1
 git diff "$PRE_FIX" "$POST_FIX" -- || exit 1
 ```
-
-The original task baseline remains unchanged for task acceptance and the initial review boundary; pre-fix evidence only isolates the authorized corrections.
 
 Targeted review instruction:
 
@@ -75,10 +73,8 @@ fixes introduced directly related regressions. Read-only. Do not start a
 new broad review. Report PASS or BLOCK with concrete evidence.
 ```
 
-If blockers remain after the wave and targeted re-review, continue only if triage identifies an evidence-backed in-scope correction and the saved budget allows it. Otherwise persist `BLOCKED`, evidence, consumed budget and smallest viable next step. Extending an exhausted budget requires **explicit user authorization** and a newly stated finite limit recorded before dispatch. Recovery grants no additional authorization.
+If blockers remain after the wave and targeted re-review, continue only if triage identifies an evidence-backed in-scope correction and the saved budget allows it. Otherwise the task is `BLOCKED`. Extending an exhausted budget requires **explicit user authorization** and a newly stated finite limit recorded before dispatch. Recovery grants no additional authorization.
 
-## Persistent decisions and evidence
+## Persistent decisions
 
-Use the mandatory [progress-ledger protocol](progress-ledger.md), not a conversation-only table. The coordinator alone persists each task's review disposition, approved blockers/scope, verification evidence, next action, deferred notes, and used/authorized wave budget. `PASS_WITH_NOTES` becomes `PASS_WITH_DEFERRED` only after coordinator triage confirms the retained findings are nonblocking; `BLOCK` remains evidence for triage, not an automatic fix list. Required acceptance left `UNVERIFIED` still blocks independent review and task completion, even if a missing check was documented; a justified alternative must establish acceptance.
-
-Do not represent deferred notes as mandatory tasks. Preserve their disposition across recovery; new evidence or explicit authorization is required to reconsider them, not merely another session or a pre-existing unrelated failure. See the same ledger protocol for feature-verification checkpoints; final delivery creates no new fix budget.
+Persist every disposition in the [ledger](progress-ledger.md), not a conversation-only table. Do not turn deferred notes into tasks. Reconsider them only with new evidence or explicit authorization, not because a session restarted or an unrelated failure predates the change. Final delivery creates no new fix budget.

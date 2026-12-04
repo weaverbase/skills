@@ -12,6 +12,7 @@
 - Write concise, actionable guidance with concrete examples. Keep detailed stack-specific material in linked references.
 - Do not introduce implicit dependencies on other skills or third-party skill collections.
 - Apply rules to new or requested changes; do not migrate unrelated working content or expand scope.
+- `executing-plans-with-subagents` and `executing-plans-with-ledger` each keep their own copy of the ledger protocol. When a shared rule changes, update both copies. Shared rules cover identity, the journal, persistence, budget and compaction, untrusted evidence, recovery, and plan revisions.
 - Keep relative links valid. Update README entries and affected links when adding, renaming, or removing skills.
 - Preserve existing user changes. Do not add runtime artifacts, dependencies, or testing infrastructure without a task requirement.
 

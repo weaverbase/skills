@@ -112,11 +112,19 @@ Use when executing an approved multi-task plan with implementer and reviewer sub
 - Confirmed in-scope blockers can receive up to three fix waves by default, each with focused checks and a targeted re-review; wave 3 uses `escalation-fixer` when available and eligible
 - Blockers that cannot be resolved within scope and budget stop the affected task instead of shipping
 
+### `executing-plans-with-ledger`
+
+Use when executing an approved multi-step plan yourself, without subagents, and the work may be interrupted or span sessions.
+
+- A durable, bounded execution ledger lets work resume after a restart or context compaction without repeating valid work
+- Up to three fix attempts per task by default; the attempt counter survives recovery
+- One agent implements and self-checks; delivery states that no independent review happened
+
 ## Works Well Together
 
 For an endpoint backed by a database, service design, thin entry points, boundary validation, and transaction handling cover different decisions. Add the relevant language skill for stack conventions. These combinations are suggestions, not dependencies.
 
-Optionally pair `writing-implementation-plans` with `executing-plans-with-subagents`: the former writes a reviewable plan; the latter uses a durable execution ledger to track evidence and resume work. The executor also accepts compatible, approved plans written independently, with no required template or authoring skill.
+Optionally pair `writing-implementation-plans` with either `executing-plans-with-subagents` or `executing-plans-with-ledger`: the former writes a reviewable plan; the latter two each use a durable execution ledger to track evidence and resume work. Either executor also accepts compatible, approved plans written independently, with no required template or authoring skill.
 
 ## Migration
 

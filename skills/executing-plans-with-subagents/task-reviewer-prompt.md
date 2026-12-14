@@ -11,8 +11,8 @@ You are not authorized to broaden the scope, modify files, add tests, or dispatc
 TASK BRIEF / ACCEPTANCE CRITERIA:
 {TASK_BRIEF}
 
-BASELINE-TO-TASK DIFF / CHANGED FILES:
-{DIFF_OR_PATH_TO_DIFF_FILE}
+TASK CHANGES (attributable hunks or scoped files) AND ATTRIBUTION NOTES:
+{TASK_CHANGES_AND_ATTRIBUTION}
 
 IMPLEMENTER VERIFICATION:
 {TEST_RESULTS_AND_LIMITATIONS}
@@ -21,6 +21,8 @@ REVIEW BOUNDARY:
 {CHANGED_BEHAVIOR_AND_RELEVANT_INTERFACES}
 
 Inspect the diff and only enough adjacent code to validate concrete claims.
+Edits that predate the task are context, not findings, unless the task's changes interact with them.
+If attribution is too uncertain to judge a required criterion, report it UNVERIFIED.
 Do not perform repository-wide quality auditing or seek every hypothetical edge case.
 Do not recommend test framework redesign, unrelated refactoring, abstractions, or performance tuning unless a concrete blocker makes it necessary for the approved feature.
 

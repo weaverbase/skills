@@ -17,8 +17,8 @@ Out of scope / do not touch:
 Expected focused verification:
 {EXISTING_TEST_COMMANDS_OR_MINIMAL_CHECKS}
 
-Working directory and existing changes:
-{WORKDIR_AND_BASELINE_NOTES}
+Working directory and existing edits to preserve:
+{WORKDIR_AND_EXISTING_EDITS}
 
 Rules:
 - Implement only the task. Prefer the smallest coherent change compatible with existing architecture.
@@ -26,13 +26,14 @@ Rules:
 - Add or update focused tests only where they materially verify acceptance criteria or introduced regressions; follow explicit project testing requirements.
 - If a required test cannot run, diagnose minimally; report the cause and its impact on verification. Do not claim it passed.
 - Preserve unrelated working-tree edits; do not revert user changes.
+- Do not edit plan or progress files.
 - Do not spawn agents or reviewers; the coordinator will arrange independent review.
 - Do not commit.
 - Ask for essential missing context rather than inventing requirements.
 
 Report in this format:
 STATUS: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
-CHANGED: files and concise summary
+CHANGED: every file you added, modified, or deleted, with the specific changes
 ACCEPTANCE: each criterion PASS | FAIL | UNVERIFIED with evidence
 TESTS: exact commands, outcomes, and failures
 CONCERNS: only concrete relevant concerns, including out-of-scope observations

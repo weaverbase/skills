@@ -124,7 +124,7 @@ Invoke `executing-plans-with-ledger` explicitly for the plan you want to track.
 
 For an endpoint backed by a database, service design, thin entry points, boundary validation, and transaction handling cover different decisions. Add the relevant language skill for stack conventions. These combinations are suggestions, not dependencies.
 
-Optionally pair `writing-implementation-plans` with `executing-plans-with-subagents`. The first writes a reviewable plan, and the second executes it with a durable ledger. The executor also accepts compatible, approved plans written independently, with no required template or authoring skill.
+Optionally pair `writing-implementation-plans` with `executing-plans-with-subagents`. The first writes a reviewable plan, and the second executes it with bounded review and fix waves. The executor also accepts compatible, approved plans written independently, with no required template or authoring skill.
 
 ## Migration
 
